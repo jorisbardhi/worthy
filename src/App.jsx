@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Routes, Route, useNavigate } from 'react-router-dom'
 import './App.css'
 import './Order.css'
 import Login from './login'
@@ -87,11 +88,13 @@ const emptyForm = {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
+  const navigate = useNavigate()
+
   const [orders, setOrders] = useState(() => {
     const savedOrders = localStorage.getItem('worthyOrders')
     return savedOrders ? JSON.parse(savedOrders) : []
   })
+
   const [editingOrderId, setEditingOrderId] = useState(null)
   const [formData, setFormData] = useState(emptyForm)
   const [lastOrderId, setLastOrderId] = useState(null)
@@ -107,8 +110,9 @@ function App() {
 
   const lastOrder = orders.find((order) => order.id === lastOrderId)
   const selectedDesign = designs.find((design) => design.name === formData.design) || designs[0]
-  function goToPage(page) {
-    setCurrentPage(page)
+
+  function goToPage(path) {
+    navigate(path)
     window.scrollTo(0, 0)
   }
 
@@ -118,8 +122,9 @@ function App() {
       product: productName,
     })
     setEditingOrderId(null)
-    goToPage('order')
+    goToPage('/order')
   }
+
   function addProductToCart(product) {
     const newOrder = {
       id: Date.now(),
@@ -139,12 +144,11 @@ function App() {
     setLastOrderId(newOrder.id)
     setCartMessage(`${product.name} was added to your cart`)
     setTimeout(() => setCartMessage(''), 2200)
-    setCurrentPage('products')
+    goToPage('/products')
   }
 
   function goToCart() {
-    setCurrentPage('cart')
-    window.scrollTo(0, 0)
+    goToPage('/cart')
   }
 
   function handleChange(event) {
@@ -170,7 +174,7 @@ function App() {
       setLastOrderId(editingOrderId)
       setEditingOrderId(null)
       setFormData(emptyForm)
-      goToPage('confirmation')
+      goToPage('/confirmation')
       return
     }
 
@@ -185,7 +189,7 @@ function App() {
     setOrders([...orders, newOrder])
     setLastOrderId(newOrder.id)
     setFormData(emptyForm)
-    goToPage('confirmation')
+    goToPage('/confirmation')
   }
 
   function deleteOrder(id) {
@@ -206,7 +210,7 @@ function App() {
       notes: order.notes || '',
     })
     setEditingOrderId(order.id)
-    goToPage('order')
+    goToPage('/order')
   }
 
   function updateStatus(id, newStatus) {
@@ -246,22 +250,22 @@ function App() {
     setOrders([])
     setLastOrderId(null)
     setEditingOrderId(null)
-    setCurrentPage('home')
+    goToPage('/')
     setTimeout(() => setCartMessage(''), 2600)
   }
 
   return (
     <div className="app">
       <header className="navbar">
-        <button className="logoButton" onClick={() => goToPage('home')}>
+        <button className="logoButton" onClick={() => goToPage('/')}>
           <img src="/images/worthy_logo.png" alt="Worthy logo" />
         </button>
 
         <nav>
-          <button onClick={() => goToPage('home')}>Home</button>
-          <button onClick={() => goToPage('products')}>Products</button>
-          <button onClick={() => goToPage('order')}>Order</button>
-          <button onClick={() => goToPage('login')}>Login / Signup</button>
+          <button onClick={() => goToPage('/')}>Home</button>
+          <button onClick={() => goToPage('/products')}>Products</button>
+          <button onClick={() => goToPage('/order')}>Order</button>
+          <button onClick={() => goToPage('/login')}>Login / Signup</button>
         </nav>
 
         <button className="cartButton" onClick={goToCart}>
@@ -277,274 +281,300 @@ function App() {
         </div>
       )}
 
-{currentPage === 'home' && (
-  <main className="page homePage">
-    <section className="hero">
-      <div className="heroText">
-        <p className="tag">Personalized products • Custom brands • Made for you</p>
-        <h2>Create your own beauty brand in one click.</h2>
-        <p>
-          Bring your idea. We design the product, the packaging and the brand feeling.
-          Worthy turns personalized beauty concepts into products that look ready to sell.
-        </p>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <main className="page homePage">
+              <section className="hero">
+                <div className="heroText">
+                  <p className="tag">Personalized products • Custom brands • Made for you</p>
+                  <h2>Create your own beauty brand in one click.</h2>
+                  <p>
+                    Bring your idea. We design the product, the packaging and the brand feeling.
+                    Worthy turns personalized beauty concepts into products that look ready to sell.
+                  </p>
 
-        <div className="heroButtons">
-          <button className="mainButton" onClick={() => goToPage('products')}>
-            Explore Products
-          </button>
-          <button className="secondButton" onClick={() => goToPage('order')}>
-            Start Creating
-          </button>
-        </div>
-      </div>
-
-      <div className="hero3dStage">
-        <div className="floatingProduct productOne">
-          <div className="floatingCap"></div>
-          <div className="floatingBottle">
-            <strong>Worthy</strong>
-            <span>Shampoo</span>
-          </div>
-        </div>
-
-        <div className="floatingProduct productTwo">
-          <div className="floatingPalette">
-            <strong>Worthy</strong>
-            <div>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-          </div>
-        </div>
-
-        <div className="floatingProduct productThree">
-          <div className="floatingBox">
-            <strong>Worthy</strong>
-            <span>Self-care Box</span>
-          </div>
-        </div>
-
-        <div className="hero3dTextCard">
-          <span className="cardLabel">Brand builder</span>
-          <h3>Your idea, our production.</h3>
-          <p>Custom products, packaging, colors and concept in one simple flow.</p>
-        </div>
-      </div>
-    </section>
-
-    <section className="brandScrollSection">
-      <div className="stickyBrandText">
-        <p className="tag">Build your own product line</p>
-        <h2>Create your business in one click.</h2>
-        <p>
-          Personalized products. Custom packaging. A brand that looks real from the first mockup.
-          You bring the idea, we handle everything else.
-        </p>
-        <button className="mainButton" onClick={() => goToPage('order')}>
-          Start Creating
-        </button>
-      </div>
-
-      <div className="scrollProductShowcase">
-        <div className="showcaseCard showcaseOne">
-          <span>01</span>
-          <h3>Choose your product</h3>
-          <p>Shampoo, make-up or a self-care box built around your concept.</p>
-        </div>
-        <div className="showcaseCard showcaseTwo">
-          <span>02</span>
-          <h3>Create a brand</h3>
-          <p>Select colors, design style and packaging that feels like your identity.</p>
-        </div>
-        <div className="showcaseCard showcaseThree">
-          <span>03</span>
-          <h3>We make it real</h3>
-          <p>You bring the idea. We realize the product, design and brand experience.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-)}
-
-      {currentPage === 'products' && (
-        <Products
-          products={products}
-          designs={designs}
-          goToPage={goToPage}
-          startOrder={startOrder}
-          addProductToCart={addProductToCart}
-        />
-      )}
-
-      {currentPage === 'order' && (
-        <Order
-          products={products}
-          designs={designs}
-          formData={formData}
-          setFormData={setFormData}
-          selectedDesign={selectedDesign}
-          editingOrderId={editingOrderId}
-          handleChange={handleChange}
-          handleSubmit={handleSubmit}
-          goToPage={goToPage}
-        />
-      )}
-      {currentPage === 'login' && (
-        <Login
-          onBackHome={() => goToPage('home')}
-          onGoAdmin={() => goToPage('admin')}
-        />
-      )}
-
-      {currentPage === 'confirmation' && (
-        <main className="page">
-          <section className="section adminSection">
-            <button className="backButton" onClick={() => goToPage('home')}>
-              ← Back Home
-            </button>
-            <h2>Order Confirmed</h2>
-            <p className="sectionIntro">
-              Your personalized request has been saved. You can still edit it from the cart.
-            </p>
-
-            {lastOrder && (
-              <div className="orderCard">
-                <div>
-                  <h3>{lastOrder.product}</h3>
-                  <p><strong>Client:</strong> {lastOrder.name}</p>
-                  <p><strong>Email:</strong> {lastOrder.email}</p>
-                  <p><strong>Quantity:</strong> {lastOrder.quantity}</p>
-                  <p><strong>Max Price:</strong> {lastOrder.maxPrice}</p>
-                  <p><strong>Design:</strong> {lastOrder.design}</p>
-                  <p><strong>Status:</strong> {lastOrder.status}</p>
+                  <div className="heroButtons">
+                    <button className="mainButton" onClick={() => goToPage('/products')}>
+                      Explore Products
+                    </button>
+                    <button className="secondButton" onClick={() => goToPage('/order')}>
+                      Start Creating
+                    </button>
+                  </div>
                 </div>
 
-                <div className="orderActions">
-                  <button onClick={goToCart}>View Cart</button>
-                  <button onClick={() => goToPage('products')}>Continue Shopping</button>
-                </div>
-              </div>
-            )}
-          </section>
-        </main>
-      )}
-
-      {currentPage === 'cart' && (
-        <main className="page">
-          <section className="section adminSection">
-            <button className="backButton" onClick={() => goToPage('home')}>
-              ← Back Home
-            </button>
-            <h2>Your Cart</h2>
-            <p className="sectionIntro">
-              Here you can view, edit or delete your current orders before they are processed.
-            </p>
-
-            {orders.length > 0 && (
-              <div className="cartSummary">
-                <div>
-                  <strong>{orders.length}</strong>
-                  <span>order item{orders.length > 1 ? 's' : ''}</span>
-                </div>
-                <div>
-                  <strong>{cartTotal}</strong>
-                  <span>total product{cartTotal > 1 ? 's' : ''}</span>
-                </div>
-                <button className="buyNowButton" onClick={buyCartNow}>Buy Now</button>
-              </div>
-            )}
-
-            {orders.length === 0 ? (
-              <p className="empty">Your cart is empty.</p>
-            ) : (
-              <div className="ordersList">
-                {orders.map((order) => (
-                  <div className="orderCard" key={order.id}>
-                    <div>
-                      <h3>{order.product}</h3>
-                      <p><strong>Client:</strong> {order.name}</p>
-                      <p><strong>Email:</strong> {order.email}</p>
-                      <p><strong>Quantity:</strong> {order.quantity}</p>
-                      <p><strong>Max Price:</strong> {order.maxPrice}</p>
-                      <p><strong>Design:</strong> {order.design}</p>
-                      <p><strong>Status:</strong> {order.status}</p>
-                      {order.notes && <p><strong>Notes:</strong> {order.notes}</p>}
-                    </div>
-
-                    <div className="orderActions">
-                      <button onClick={() => editOrder(order)}>Edit</button>
-                      <button className="delete" onClick={() => deleteOrder(order.id)}>Delete</button>
+                <div className="hero3dStage">
+                  <div className="floatingProduct productOne">
+                    <div className="floatingCap"></div>
+                    <div className="floatingBottle">
+                      <strong>Worthy</strong>
+                      <span>Shampoo</span>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </main>
-      )}
 
-      {currentPage === 'admin' && (
-        <main className="page">
-          <section className="section adminSection">
-            <button className="backButton" onClick={() => goToPage('home')}>
-              ← Back Home
-            </button>
-            <h2>Admin Dashboard</h2>
-            <p className="sectionIntro">
-              All orders appear here like a to-do dashboard for the admin.
-            </p>
-
-            {orders.length > 0 && (
-              <div className="heroButtons">
-                <button className="backButton" onClick={clearOrders}>
-                  Clear All Orders
-                </button>
-              </div>
-            )}
-
-            {orders.length === 0 ? (
-              <p className="empty">No orders yet.</p>
-            ) : (
-              <div className="ordersList">
-                {orders.map((order) => (
-                  <div className="orderCard" key={order.id}>
-                    <div>
-                      <h3>{order.product}</h3>
-                      <p><strong>Client:</strong> {order.name}</p>
-                      <p><strong>Email:</strong> {order.email}</p>
-                      <p><strong>Quantity:</strong> {order.quantity}</p>
-                      <p><strong>Max Price:</strong> {order.maxPrice}</p>
-                      <p><strong>Design:</strong> {order.design}</p>
-                      <p><strong>Status:</strong> {order.status}</p>
-                      <p><strong>Created:</strong> {order.createdAt}</p>
-                      <p><strong>Updated:</strong> {order.updatedAt}</p>
-                      {order.notes && <p><strong>Notes:</strong> {order.notes}</p>}
-                      <div className="miniFeatures">
-                        {orderStatuses.map((status) => (
-                          <span key={status}>{status === order.status ? `✓ ${status}` : status}</span>
-                        ))}
+                  <div className="floatingProduct productTwo">
+                    <div className="floatingPalette">
+                      <strong>Worthy</strong>
+                      <div>
+                        <span></span>
+                        <span></span>
+                        <span></span>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="orderActions">
-                      <button onClick={() => moveStatus(order.id, -1)}>Previous</button>
-                      <button onClick={() => moveStatus(order.id, 1)}>Next</button>
-                      <button onClick={() => updateStatus(order.id, 'Received')}>Received</button>
-                      <button onClick={() => updateStatus(order.id, 'Preparing')}>Preparing</button>
-                      <button onClick={() => updateStatus(order.id, 'Packaging')}>Packaging</button>
-                      <button onClick={() => updateStatus(order.id, 'Shipping')}>Shipping</button>
-                      <button onClick={() => updateStatus(order.id, 'Delivered')}>Delivered</button>
-                      <button onClick={() => editOrder(order)}>Edit</button>
-                      <button className="delete" onClick={() => deleteOrder(order.id)}>Delete</button>
+                  <div className="floatingProduct productThree">
+                    <div className="floatingBox">
+                      <strong>Worthy</strong>
+                      <span>Self-care Box</span>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </main>
-      )}
+
+                  <div className="hero3dTextCard">
+                    <span className="cardLabel">Brand builder</span>
+                    <h3>Your idea, our production.</h3>
+                    <p>Custom products, packaging, colors and concept in one simple flow.</p>
+                  </div>
+                </div>
+              </section>
+
+              <section className="brandScrollSection">
+                <div className="stickyBrandText">
+                  <p className="tag">Build your own product line</p>
+                  <h2>Create your business in one click.</h2>
+                  <p>
+                    Personalized products. Custom packaging. A brand that looks real from the first mockup.
+                    You bring the idea, we handle everything else.
+                  </p>
+                  <button className="mainButton" onClick={() => goToPage('/order')}>
+                    Start Creating
+                  </button>
+                </div>
+
+                <div className="scrollProductShowcase">
+                  <div className="showcaseCard showcaseOne">
+                    <span>01</span>
+                    <h3>Choose your product</h3>
+                    <p>Shampoo, make-up or a self-care box built around your concept.</p>
+                  </div>
+                  <div className="showcaseCard showcaseTwo">
+                    <span>02</span>
+                    <h3>Create a brand</h3>
+                    <p>Select colors, design style and packaging that feels like your identity.</p>
+                  </div>
+                  <div className="showcaseCard showcaseThree">
+                    <span>03</span>
+                    <h3>We make it real</h3>
+                    <p>You bring the idea. We realize the product, design and brand experience.</p>
+                  </div>
+                </div>
+              </section>
+            </main>
+          }
+        />
+
+        <Route
+          path="/products"
+          element={
+            <Products
+              products={products}
+              designs={designs}
+              goToPage={goToPage}
+              startOrder={startOrder}
+              addProductToCart={addProductToCart}
+            />
+          }
+        />
+
+        <Route
+          path="/order"
+          element={
+            <Order
+              products={products}
+              designs={designs}
+              formData={formData}
+              setFormData={setFormData}
+              selectedDesign={selectedDesign}
+              editingOrderId={editingOrderId}
+              handleChange={handleChange}
+              handleSubmit={handleSubmit}
+              goToPage={goToPage}
+            />
+          }
+        />
+
+        <Route
+          path="/login"
+          element={
+            <Login
+              onBackHome={() => goToPage('/')}
+              onGoAdmin={() => goToPage('/admin')}
+            />
+          }
+        />
+
+        <Route
+          path="/confirmation"
+          element={
+            <main className="page">
+              <section className="section adminSection">
+                <button className="backButton" onClick={() => goToPage('/')}>
+                  ← Back Home
+                </button>
+                <h2>Order Confirmed</h2>
+                <p className="sectionIntro">
+                  Your personalized request has been saved. You can still edit it from the cart.
+                </p>
+
+                {lastOrder && (
+                  <div className="orderCard">
+                    <div>
+                      <h3>{lastOrder.product}</h3>
+                      <p><strong>Client:</strong> {lastOrder.name}</p>
+                      <p><strong>Email:</strong> {lastOrder.email}</p>
+                      <p><strong>Quantity:</strong> {lastOrder.quantity}</p>
+                      <p><strong>Max Price:</strong> {lastOrder.maxPrice}</p>
+                      <p><strong>Design:</strong> {lastOrder.design}</p>
+                      <p><strong>Status:</strong> {lastOrder.status}</p>
+                    </div>
+
+                    <div className="orderActions">
+                      <button onClick={goToCart}>View Cart</button>
+                      <button onClick={() => goToPage('/products')}>Continue Shopping</button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </main>
+          }
+        />
+
+        <Route
+          path="/cart"
+          element={
+            <main className="page">
+              <section className="section adminSection">
+                <button className="backButton" onClick={() => goToPage('/')}>
+                  ← Back Home
+                </button>
+                <h2>Your Cart</h2>
+                <p className="sectionIntro">
+                  Here you can view, edit or delete your current orders before they are processed.
+                </p>
+
+                {orders.length > 0 && (
+                  <div className="cartSummary">
+                    <div>
+                      <strong>{orders.length}</strong>
+                      <span>order item{orders.length > 1 ? 's' : ''}</span>
+                    </div>
+                    <div>
+                      <strong>{cartTotal}</strong>
+                      <span>total product{cartTotal > 1 ? 's' : ''}</span>
+                    </div>
+                    <button className="buyNowButton" onClick={buyCartNow}>Buy Now</button>
+                  </div>
+                )}
+
+                {orders.length === 0 ? (
+                  <p className="empty">Your cart is empty.</p>
+                ) : (
+                  <div className="ordersList">
+                    {orders.map((order) => (
+                      <div className="orderCard" key={order.id}>
+                        <div>
+                          <h3>{order.product}</h3>
+                          <p><strong>Client:</strong> {order.name}</p>
+                          <p><strong>Email:</strong> {order.email}</p>
+                          <p><strong>Quantity:</strong> {order.quantity}</p>
+                          <p><strong>Max Price:</strong> {order.maxPrice}</p>
+                          <p><strong>Design:</strong> {order.design}</p>
+                          <p><strong>Status:</strong> {order.status}</p>
+                          {order.notes && <p><strong>Notes:</strong> {order.notes}</p>}
+                        </div>
+
+                        <div className="orderActions">
+                          <button onClick={() => editOrder(order)}>Edit</button>
+                          <button className="delete" onClick={() => deleteOrder(order.id)}>Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </main>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <main className="page">
+              <section className="section adminSection">
+                <button className="backButton" onClick={() => goToPage('/')}>
+                  ← Back Home
+                </button>
+                <h2>Admin Dashboard</h2>
+                <p className="sectionIntro">
+                  All orders appear here like a to-do dashboard for the admin.
+                </p>
+
+                {orders.length > 0 && (
+                  <div className="heroButtons">
+                    <button className="backButton" onClick={clearOrders}>
+                      Clear All Orders
+                    </button>
+                  </div>
+                )}
+
+                {orders.length === 0 ? (
+                  <p className="empty">No orders yet.</p>
+                ) : (
+                  <div className="ordersList">
+                    {orders.map((order) => (
+                      <div className="orderCard" key={order.id}>
+                        <div>
+                          <h3>{order.product}</h3>
+                          <p><strong>Client:</strong> {order.name}</p>
+                          <p><strong>Email:</strong> {order.email}</p>
+                          <p><strong>Quantity:</strong> {order.quantity}</p>
+                          <p><strong>Max Price:</strong> {order.maxPrice}</p>
+                          <p><strong>Design:</strong> {order.design}</p>
+                          <p><strong>Status:</strong> {order.status}</p>
+                          <p><strong>Created:</strong> {order.createdAt}</p>
+                          <p><strong>Updated:</strong> {order.updatedAt}</p>
+                          {order.notes && <p><strong>Notes:</strong> {order.notes}</p>}
+                          <div className="miniFeatures">
+                            {orderStatuses.map((status) => (
+                              <span key={status}>
+                                {status === order.status ? `✓ ${status}` : status}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="orderActions">
+                          <button onClick={() => moveStatus(order.id, -1)}>Previous</button>
+                          <button onClick={() => moveStatus(order.id, 1)}>Next</button>
+                          <button onClick={() => updateStatus(order.id, 'Received')}>Received</button>
+                          <button onClick={() => updateStatus(order.id, 'Preparing')}>Preparing</button>
+                          <button onClick={() => updateStatus(order.id, 'Packaging')}>Packaging</button>
+                          <button onClick={() => updateStatus(order.id, 'Shipping')}>Shipping</button>
+                          <button onClick={() => updateStatus(order.id, 'Delivered')}>Delivered</button>
+                          <button onClick={() => editOrder(order)}>Edit</button>
+                          <button className="delete" onClick={() => deleteOrder(order.id)}>Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </main>
+          }
+        />
+      </Routes>
 
       <footer>
         <p>“You are already worthy. We only create for your reality.”</p>
