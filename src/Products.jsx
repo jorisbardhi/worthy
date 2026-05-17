@@ -1,21 +1,26 @@
-import './Products.css';
-
+import './Products.css'
+//Krijon komponentin Products dhe merr props nga App.jsx.
 function Products({ products, designs, goToPage, startOrder, addProductToCart }) {
+  //Funksion për navigim midis faqeve. GOTOPAGE
+  //START ORDER: Funksion që hap faqen Order me produktin e zgjedhur.
+  //ADD PRODUCTS: Funksion që shton produktin direkt në cart.
   return (
     <main className="page">
       <section className="section">
-        <button className="backButton" onClick={() => goToPage('home')}>
+        <button className="backButton" type="button" onClick={() => goToPage('/')}>
           ← Back Home
         </button>
+
         <h2>Choose Your Product</h2>
+
         <p className="sectionIntro">
           Pick a product type and personalize it based on your own routine.
         </p>
 
         <div className="cards">
-          {products.map((product) => (
+          {products.map((product) => ( //Bën loop në listën e produkteve dhe krijon një card për secilin produkt.
             <div className="card productCard" key={product.id}>
-              {product.id === 'shampoo' && (
+              {product.id === 'shampoo' && ( //Conditional Rendering : Shfaq dizajnin vizual vetëm nëse produkti është shampoo.
                 <div
                   className="productVisual shampooVisual"
                   style={{
@@ -42,7 +47,7 @@ function Products({ products, designs, goToPage, startOrder, addProductToCart })
                 </div>
               )}
 
-              {product.id === 'makeup' && (
+              {product.id === 'makeup' && ( //Shfaq dizajnin vizual vetëm nëse produkti është makeup.
                 <div
                   className="productVisual makeupVisual"
                   style={{
@@ -56,6 +61,7 @@ function Products({ products, designs, goToPage, startOrder, addProductToCart })
                       <span></span>
                       <strong>W</strong>
                     </div>
+
                     <div className="miniPalette">
                       <span></span>
                       <div>
@@ -65,15 +71,16 @@ function Products({ products, designs, goToPage, startOrder, addProductToCart })
                       </div>
                       <strong>Worthy</strong>
                     </div>
+
                     <div className="miniCompact">W</div>
                   </div>
                 </div>
               )}
 
-              {product.id === 'selfcare' && (
+              {product.id === 'selfcare' && ( //Shfaq dizajnin vizual vetëm nëse produkti është self-care box.
                 <div
                   className="productVisual selfcareVisual"
-                  style={{
+                  style={{ //Vendos ngjyra dinamike për preview e produktit.
                     '--mainColor': designs[0].colors[0],
                     '--secondColor': designs[0].colors[1],
                     '--accentColor': designs[0].colors[2],
@@ -100,15 +107,26 @@ function Products({ products, designs, goToPage, startOrder, addProductToCart })
 
               <h3>{product.name}</h3>
               <p>{product.description}</p>
-              <p><strong>Price range:</strong> {product.priceRange}</p>
+              <p>
+                <strong>Price range:</strong> {product.priceRange}
+              </p>
+
               <div className="miniFeatures">
-                {product.features.map((feature) => (
+                {product.features.map((feature) => ( //Bën loop në features të produktit.
                   <span key={feature}>{feature}</span>
                 ))}
               </div>
+
               <div className="productActions">
-                <button onClick={() => startOrder(product.name)}>Customize</button>
-                <button className="addCartButton" onClick={() => addProductToCart(product)}>
+                <button type="button" onClick={() => startOrder(product.name)}>
+                  Customize
+                </button>
+
+                <button
+                  type="button"
+                  className="addCartButton"
+                  onClick={() => addProductToCart(product)}
+                >
                   Add to Cart
                 </button>
               </div>
@@ -117,7 +135,7 @@ function Products({ products, designs, goToPage, startOrder, addProductToCart })
         </div>
       </section>
     </main>
-  );
+  )
 }
 
-export { Products as default };
+export default Products //Eksporton komponentin që të përdoret në App.jsx.

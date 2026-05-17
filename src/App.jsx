@@ -6,7 +6,7 @@ import Login from './login'
 import Products from './Products'
 import Order from './Order'
 
-const products = [
+const products = [  //Krijohet lista e produkteve që shfaqen në website.
   {
     id: 'shampoo',
     name: 'Personalized Shampoo',
@@ -30,9 +30,9 @@ const products = [
   },
 ]
 
-const orderStatuses = ['Received', 'Preparing', 'Packaging', 'Shipping', 'Delivered']
+const orderStatuses = ['Received', 'Preparing', 'Packaging', 'Shipping', 'Delivered'] //Krijohen statuset e porosisë për admin dashboard.
 
-const designs = [
+const designs = [ //Krijohen dizajnet dhe ngjyrat e produkteve.
   {
     id: 'soft-pink',
     name: 'Soft Pink Minimal',
@@ -77,7 +77,7 @@ const designs = [
   },
 ]
 
-const emptyForm = {
+const emptyForm = { //Krijohet forma bosh që përdoret për porositë e reja.
   name: '',
   email: '',
   product: 'Personalized Shampoo',
@@ -86,37 +86,37 @@ const emptyForm = {
   design: designs[0].name,
   notes: '',
 }
-
+ //Komponenti kryesor i aplikacionit.
 function App() {
-  const navigate = useNavigate()
-
+  const navigate = useNavigate() //Përdoret për navigim midis faqeve.
+  //Ruhet lista e porosive.
   const [orders, setOrders] = useState(() => {
     const savedOrders = localStorage.getItem('worthyOrders')
     return savedOrders ? JSON.parse(savedOrders) : []
   })
 
-  const [editingOrderId, setEditingOrderId] = useState(null)
-  const [formData, setFormData] = useState(emptyForm)
-  const [lastOrderId, setLastOrderId] = useState(null)
-  const [cartMessage, setCartMessage] = useState('')
+  const [editingOrderId, setEditingOrderId] = useState(null) //Kontrollon nëse përdoruesi po editon një porosi.
+  const [formData, setFormData] = useState(emptyForm) //Ruhet informacioni i formës së porosisë.
+  const [lastOrderId, setLastOrderId] = useState(null) //Ruhet ID e porosisë së fundit.
+  const [cartMessage, setCartMessage] = useState('') //Ruhet mesazhi kur shtohet produkt në cart.
 
-  useEffect(() => {
+  useEffect(() => { //Ruajnë automatikisht porositë në LocalStorage.
     localStorage.setItem('worthyOrders', JSON.stringify(orders))
   }, [orders])
 
-  const cartTotal = useMemo(() => {
+  const cartTotal = useMemo(() => { //Llogarit totalin e produkteve në cart.
     return orders.reduce((total, order) => total + Number(order.quantity || 0), 0)
   }, [orders])
 
   const lastOrder = orders.find((order) => order.id === lastOrderId)
   const selectedDesign = designs.find((design) => design.name === formData.design) || designs[0]
 
-  function goToPage(path) {
+  function goToPage(path) { //Krijon navigimin midis faqeve.
     navigate(path)
     window.scrollTo(0, 0)
   }
 
-  function startOrder(productName) {
+  function startOrder(productName) { //Hap faqen Order dhe vendos produktin e zgjedhur.
     setFormData({
       ...emptyForm,
       product: productName,
@@ -125,7 +125,7 @@ function App() {
     goToPage('/order')
   }
 
-  function addProductToCart(product) {
+  function addProductToCart(product) { //Shton produktin në cart.
     const newOrder = {
       id: Date.now(),
       name: 'Guest user',
@@ -151,7 +151,7 @@ function App() {
     goToPage('/cart')
   }
 
-  function handleChange(event) {
+  function handleChange(event) { //Përditëson inputet e formës.
     const { name, value } = event.target
     setFormData({ ...formData, [name]: value })
   }
@@ -192,14 +192,14 @@ function App() {
     goToPage('/confirmation')
   }
 
-  function deleteOrder(id) {
+  function deleteOrder(id) {//Fshin porosinë.
     setOrders(orders.filter((order) => order.id !== id))
     if (lastOrderId === id) {
       setLastOrderId(null)
     }
   }
 
-  function editOrder(order) {
+  function editOrder(order) { //Hap formën me të dhënat ekzistuese për editim.
     setFormData({
       name: order.name,
       email: order.email || '',
@@ -213,7 +213,7 @@ function App() {
     goToPage('/order')
   }
 
-  function updateStatus(id, newStatus) {
+  function updateStatus(id, newStatus) { //Ndryshon statusin e porosisë.
     setOrders(
       orders.map((order) =>
         order.id === id
@@ -227,7 +227,7 @@ function App() {
     )
   }
 
-  function moveStatus(id, direction) {
+  function moveStatus(id, direction) { //Lëviz statusin para ose mbrapa.
     const selectedOrder = orders.find((order) => order.id === id)
     if (!selectedOrder) return
 
@@ -238,12 +238,12 @@ function App() {
     updateStatus(id, orderStatuses[nextIndex])
   }
 
-  function clearOrders() {
+  function clearOrders() { //Fshin të gjitha porositë.
     setOrders([])
     setLastOrderId(null)
   }
 
-  function buyCartNow() {
+  function buyCartNow() { //Simulon përfundimin e blerjes dhe pastron cart.
     if (orders.length === 0) return
 
     setCartMessage(`Purchase completed for ${cartTotal} product${cartTotal > 1 ? 's' : ''}`)
@@ -253,10 +253,10 @@ function App() {
     goToPage('/')
     setTimeout(() => setCartMessage(''), 2600)
   }
-
+   //krijon navbarin dhe krijimin e routes 
   return (
     <div className="app">
-      <header className="navbar">
+      <header className="navbar"> 
         <button className="logoButton" onClick={() => goToPage('/')}>
           <img src="/images/worthy_logo.png" alt="Worthy logo" />
         </button>

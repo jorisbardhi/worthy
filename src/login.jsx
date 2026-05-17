@@ -1,20 +1,26 @@
 import { useState } from 'react'
 import './login.css'
+//Krijohet komponenti Login dhe merren props për navigim.
+function Login({ onBackHome, onGoAdmin }) { 
+  //Ruhet forma aktive:
 
-function Login({ onBackHome, onGoAdmin }) {
+//login
+//signup
+//admin
+//admin signup 
   const [mode, setMode] = useState('login')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState('') //Ruhet email-i i përdoruesit.
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('')
 
-  function resetMessage() {
+  function resetMessage() { //Pastron mesazhet ekzistuese.
     setMessage('')
     setMessageType('')
   }
 
-  function getSavedUsers() {
+  function getSavedUsers() { //Merr përdoruesit nga LocalStorage.
     const savedUsers = localStorage.getItem('worthyUsers')
     return savedUsers ? JSON.parse(savedUsers) : []
   }
@@ -23,35 +29,35 @@ function Login({ onBackHome, onGoAdmin }) {
     localStorage.setItem('worthyUsers', JSON.stringify(users))
   }
 
-  function getSavedAdmins() {
+  function getSavedAdmins() { //Merr admin-at e ruajtur.
     const savedAdmins = localStorage.getItem('worthyAdmins')
     return savedAdmins ? JSON.parse(savedAdmins) : []
   }
 
-  function saveAdmins(admins) {
+  function saveAdmins(admins) { //Ruajnë admin-at në LocalStorage.
     localStorage.setItem('worthyAdmins', JSON.stringify(admins))
   }
 
-  function isWorthyAdminEmail(adminEmail) {
+  function isWorthyAdminEmail(adminEmail) { //Kontrollon nëse email-i mbaron me @worthy.com.
     return adminEmail.trim().toLowerCase().endsWith('@worthy.com')
   }
 
-  function handleCreateAccount() {
+  function handleCreateAccount() { //Krijon account të ri përdoruesi.
     resetMessage()
 
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    if (!name.trim() || !email.trim() || !password.trim()) { //Kontrollon nëse inputet janë bosh.
       setMessage('Please fill in your name, email, and password.')
       setMessageType('error')
       return
     }
 
-    if (password.length < 6) {
+    if (password.length < 6) { //Kontrollon gjatësinë minimale të password-it.
       setMessage('Password must be at least 6 characters.')
       setMessageType('error')
       return
     }
 
-    const users = getSavedUsers()
+    const users = getSavedUsers() //Kontrollon nëse ekziston account me të njëjtin email.
     const accountExists = users.some(
       (user) => user.email.toLowerCase() === email.trim().toLowerCase()
     )
@@ -69,7 +75,7 @@ function Login({ onBackHome, onGoAdmin }) {
       createdAt: new Date().toISOString(),
     }
 
-    saveUsers([...users, newUser])
+    saveUsers([...users, newUser]) //Shton përdoruesin e ri në LocalStorage.
     setMessage('Account created successfully. You can log in now.')
     setMessageType('success')
     setMode('login')
@@ -77,7 +83,7 @@ function Login({ onBackHome, onGoAdmin }) {
     setPassword('')
   }
 
-  function handleUserLogin() {
+  function handleUserLogin() { //Bën login përdoruesi.
     resetMessage()
 
     if (!email.trim() || !password.trim()) {
@@ -87,7 +93,7 @@ function Login({ onBackHome, onGoAdmin }) {
     }
 
     const users = getSavedUsers()
-    const user = users.find(
+    const user = users.find( //Kërkon përdoruesin që përputhet me login.
       (savedUser) =>
         savedUser.email.toLowerCase() === email.trim().toLowerCase() &&
         savedUser.password === password
@@ -98,13 +104,13 @@ function Login({ onBackHome, onGoAdmin }) {
       setMessageType('error')
       return
     }
-
+//Ruhet përdoruesi aktual.
     localStorage.setItem('worthyCurrentUser', JSON.stringify(user))
     setMessage(`Welcome back, ${user.name}!`)
     setMessageType('success')
   }
 
-  function handleAdminLogin() {
+  function handleAdminLogin() { //Bën login admini.
     resetMessage()
 
     if (!email.trim() || !password.trim()) {
@@ -119,7 +125,7 @@ function Login({ onBackHome, onGoAdmin }) {
       return
     }
 
-    const defaultAdmins = [
+    const defaultAdmins = [ //Krijohen admin-at default.
       {
         name: 'Jona',
         email: 'jona@worthy.com',
@@ -152,13 +158,13 @@ function Login({ onBackHome, onGoAdmin }) {
       setMessageType('error')
       return
     }
-
+//Ruhet statusi i login admin.
     localStorage.setItem('worthyAdminLoggedIn', 'true')
     localStorage.setItem('worthyCurrentAdmin', JSON.stringify(admin))
-    onGoAdmin()
+    onGoAdmin() //Çon admin-in te Dashboard.
   }
 
-  function handleCreateAdminAccount() {
+  function handleCreateAdminAccount() { //Krijon account të ri admin.
     resetMessage()
 
     if (!name.trim() || !email.trim() || !password.trim()) {
@@ -206,13 +212,13 @@ function Login({ onBackHome, onGoAdmin }) {
     setPassword('')
   }
 
-  function switchMode(nextMode) {
+  function switchMode(nextMode) { //Ndryshon formën:
     setMode(nextMode)
     resetMessage()
     setPassword('')
     setName('')
   }
-
+ //Fillon renderimi i komponentit.
   return (
     <main className="loginPage">
       <section className="loginCard">
@@ -391,4 +397,4 @@ function Login({ onBackHome, onGoAdmin }) {
   )
 }
 
-export default Login
+export default Login //Eksporton komponentin Login që të përdoret në App.jsx.

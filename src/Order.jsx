@@ -1,5 +1,5 @@
 import './Order.css'
-
+//Krijohet komponenti Order dhe merren props nga App.jsx.
 function Order({
   products,
   designs,
@@ -11,6 +11,7 @@ function Order({
   handleSubmit,
   goToPage,
 }) {
+  //Fillon renderimi i komponentit.
   return (
     <main className="page">
       <section className="section orderSection">
@@ -28,14 +29,14 @@ function Order({
 
           <div
             className="productColorPreview"
-            style={{
+            style={{ //Vendos ngjyrat dinamike sipas dizajnit të zgjedhur.
               '--mainColor': selectedDesign.colors[0],
               '--secondColor': selectedDesign.colors[1],
               '--accentColor': selectedDesign.colors[2],
             }}
           >
             <div className="realProductScene">
-              {formData.product.includes('Self-care') ? (
+              {formData.product.includes('Self-care') ? ( //Kontrollon nëse produkti është Self-care Box. conditional rendering 
                 <div className="selfcareBoxPreview">
                   <div className="selfcareLid"></div>
                   <div className="selfcareBoxBody">
@@ -53,7 +54,7 @@ function Order({
                     <span></span>
                   </div>
                 </div>
-              ) : formData.product.includes('Make-up') ? (
+              ) : formData.product.includes('Make-up') ? ( //Kontrollon nëse produkti është Make-up.
                 <div className="makeupPreviewSet">
                   <div className="makeupItem lipstickProduct">
                     <div className="lipstickCap"></div>
@@ -81,7 +82,7 @@ function Order({
                   <div className="foamBubble foamOne"></div>
                   <div className="foamBubble foamTwo"></div>
                   <div className="foamBubble foamThree"></div>
-
+                  
                   <div className="previewProductBottle">
                     <div className="previewBottleCap">
                       <span></span>
@@ -92,11 +93,13 @@ function Order({
                       <div className="previewBottleLabel">
                         <small>Custom formula</small>
                         <strong>
-                          {formData.product.includes('Shampoo')
+                          {formData.product.includes('Shampoo') //KONTROLLON NESE PROD EHSGTE SHAMPO 
                             ? 'Smoothing Shampoo'
                             : formData.product}
                         </strong>
-                        <em>{selectedDesign.name}</em>
+                        <em>{selectedDesign.name //Shfaq emrin e dizajnit të zgjedhur.
+                        } 
+                        </em>
                         <span>With personalized care</span>
                         <p>300ml</p>
                       </div>
@@ -140,7 +143,7 @@ function Order({
             value={formData.product}
             onChange={handleChange}
           >
-            {products.map((product) => (
+            {products.map((product) => ( //Loop që shfaq produktet në dropdown.
               <option key={product.id} value={product.name}>
                 {product.name}
               </option>
@@ -170,16 +173,16 @@ function Order({
 
           <label>Choose Design</label>
           <div className="designGrid">
-            {designs.map((design) => (
+            {designs.map((design) => ( //Loop që shfaq të gjitha dizajnet.
               <button
                 type="button"
                 className={
-                  formData.design === design.name
+                  formData.design === design.name //CONDITIONAL RENDERING Kontrollon cili dizajn është zgjedhur.
                     ? 'designOption selectedDesign'
                     : 'designOption'
                 }
                 key={design.id}
-                onClick={() => setFormData({ ...formData, design: design.name })}
+                onClick={() => setFormData({ ...formData, design: design.name })} //Ndryshon dizajnin e zgjedhur.
               >
                 <div className="designPreview">
                   {design.colors.map((color) => (
@@ -203,7 +206,10 @@ function Order({
           ></textarea>
 
           <button type="submit">
-            {editingOrderId ? 'Save Changes' : 'Add Order'}
+            {editingOrderId ? 'Save Changes' : 'Add Order' //Ndryshon tekstin e butonit:CONDITIONAL RENDERING 
+
+
+}
           </button>
         </form>
       </section>
@@ -211,4 +217,4 @@ function Order({
   )
 }
 
-export default Order
+export default Order //Eksporton komponentin Order që të përdoret në App.jsx.
